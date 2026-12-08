@@ -6,6 +6,8 @@ Deploying a React (Vite) dashboard on an Nginx server running in a local Ubuntu 
 
 ![Deployed login page](screenshots/login-page.png)
 
+![Dashboard after login](screenshots/dashboard.png)
+
 ## Architecture
 
     Windows laptop (git clone, npm run build)
