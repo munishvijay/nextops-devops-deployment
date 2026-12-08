@@ -1,0 +1,43 @@
+trigger: none
+pool: NextOps
+
+stages:
+- stage: BuildStage
+  jobs:
+  - job: BuildJob
+    steps:
+    - task: Npm@1
+      displayName: NPM install
+      inputs:
+        command: install
+        workingDir: '$(Build.SourcesDirectory)'
+    - task: Npm@1
+      displayName: NPM build
+      inputs:
+        command: custom
+        customCommand: 'run build'
+        workingDir: '$(Build.SourcesDirectory)'
+    - task: PublishBuildArtifacts@1
+      inputs:
+        PathtoPublish: '$(Build.SourcesDirectory)/dist'
+        ArtifactName: 'nextops-frontend'
+        publishLocation: 'Container'
+
+- stage: DeployStage
+  dependsOn: BuildStage
+  jobs:
+  - job: DeployJob
+    steps:
+    - checkout: none
+    - task: DownloadBuildArtifacts@1
+      inputs:
+        buildType: current
+        downloadType: single
+        artifactName: 'nextops-frontend'
+        downloadPath: '$(Build.ArtifactStagingDirectory)'
+    - task: CopyFilesOverSSH@0
+      inputs:
+        sshEndpoint: 'vm-ssh'
+        sourceFolder: '$(Build.ArtifactStagingDirectory)/nextops-frontend'
+        contents: '**'
+        targetFolder: '/var/www/html'
